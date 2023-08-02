@@ -153,7 +153,7 @@
     - The item embedding : $\mathbf{y}=\Sigma _ {k=1}^{n _ 1}G(\mathbf{i}) _ kE _ {k}^{mm}(\mathbf{i} _ {mm})+\Sigma _ {k=n _ 1+1}^{n _ 1+n _2}G(\mathbf{i}) _ kE _ {k}^{gen}(\mathbf{i} _ {gen})$
         - $E_{k}^{mm}()$ : the memorization-focused experts which take all memorization features $\mathbf{i}_{mm}$ (item id 등)  by concatenating their embeddings as input
         - $E_{k}^{gen}()$ : the generalization-focused experts which take all generalization features $\mathbf{i}_{gen}$ (item categories 등)  by concatenating their embeddings as input
-        - $G()$ : the gating function with $G(\mathbf{i})_k$ being its $k$-th element, and $\Sigma_{k=1}^{n_1+n_2}G(\mathbf{i})_k=1$
+        - $G()$ : the gating function with $G(\mathbf{i}) _ k$ being its $k$-th element, and $\Sigma _ {k=1}^{n _ 1+n _ 2}G(\mathbf{i})_k=1$
         - $k$는 features의 개수만큼 생성되는 것인가? $n_1$ : mm  features의 수?
         - $G(\mathbf{i})_k$에서 $\mathbf{i}$는 item features 전체를 의미하는건가?
 
@@ -172,7 +172,7 @@
 ## Cross learning
 
 - $\gamma$-adapter : head, tail을 연결시키는 역할. 학습이 진행되며 epoch가 증가할 때, 학습의 관점을 tail쪽으로 전환시킨다.
-- The predicted logit : $s(i_m, i_r) = \alpha_t\mathbf{y}_{m}^{T}\mathbf{x}_m+(1-\alpha_t)\mathbf{y}_{r}^{T}\mathbf{x}_r$
+- The predicted logit : $s(i _ m, i _ r) = \alpha _ t\mathbf{y} _ {m}^{T}\mathbf{x} _ m+(1-\alpha _ t)\mathbf{y} _ {r}^{T}\mathbf{x} _ r$
     - $\mathbf{x}_m$, $\mathbf{x}_r$ : the learned user representations from main and regularizer branch
     - $\mathbf{y}_m$, $\mathbf{y}_r$ : the learned item representations from main and regularizer branch
     - $\alpha_{t} = 1-(\frac{t}{\gamma \times T})^2$, where $\gamma>1$, is $\gamma$-adapter, and a function of the training epoch $t$.
