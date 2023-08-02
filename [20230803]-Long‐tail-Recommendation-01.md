@@ -1,4 +1,4 @@
-### [ Empowering Long-tail Item Recommendation through Cross Decoupling Network (CDN) ]
+[ Empowering Long-tail Item Recommendation through Cross Decoupling Network (CDN) ]
 - KDD 2023, Google brain team
 - 무엇을 decoupling 하는 것일까?
 
