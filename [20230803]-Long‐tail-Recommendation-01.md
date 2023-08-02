@@ -24,7 +24,7 @@
 - Motivation & theoretical analysis
     - Long-tail distribution의 영향력은 아래의 2가지 측면으로부터 기인함
         - The discrepancy between training and serving data
-            - (1) *The item prior probability $p(i)$* : a.k.a, training / serving skew. 학습이 아무리 잘되었다고 하더라도 모델이 serving data에서 큰 bias를 가지게 된다 (예측력이 떨어진다). $\hat{p}(i) \neq p(i)$
+            - (1) *The item prior probability* $p(i)$ : a.k.a, training / serving skew. 학습이 아무리 잘되었다고 하더라도 모델이 serving data에서 큰 bias를 가지게 된다 (예측력이 떨어진다). $\hat{p}(i) \neq p(i)$
             - (2) The user preference given items = *the conditional probability $p(u|i)$*. Long-tail 환경에서 estimated user preference는 underfitting되어 심지어 학습데이터에서도  큰 bias를 가지게 한다. $\hat{p}(u|i) \neq p(u|i)$
     - Long-tail distribution에 영향을 주는 item prior와 conditional probability를 잘 예측한다면, long-tail에서 recommendation의 성능을 향상 시킬수 있다.
         - $\log{\frac{p(i)}{\hat{p}(i)}} \rightarrow 0$ , $\log{\frac{p(u|i)}{\hat{p}(u|i)}} \rightarrow 0$ 이 필요? How to prove?
