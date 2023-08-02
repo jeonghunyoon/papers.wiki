@@ -137,7 +137,7 @@
 
 # Architecture
 
-<img width="1067" alt="image" src="https://github.com/jeonghunyoon/papers/assets/8063766/cfc8a0ee-8204-4429-9496-d724f123bad9">
+<img width="900" alt="image" src="https://github.com/jeonghunyoon/papers/assets/8063766/cfc8a0ee-8204-4429-9496-d724f123bad9">
 
 ## Decoupling 1 : Item memorization and generalization
 
@@ -150,7 +150,7 @@
     - Generalization features : user preference와 item features 사이의 correlation을 학습하는데 도움을 주는 features. 예를들어 item categories 등.
 - A gate : 학습가능한 함수이며 item representation의 memorization과 generalization의 weight를 조절
 - Item representation learning
-    - The item embedding : $\mathbf{y}=\Sigma_{k=1}^{n_1}G(\mathbf{i})_kE_{k}^{mm}(\mathbf{i}_{mm})+\Sigma_{k=n_1+1}^{n_1+n_2}G(\mathbf{i})_kE_{k}^{gen}(\mathbf{i}_{gen})$
+    - The item embedding : $\mathbf{y}=\Sigma _ {k=1}^{n _ 1}G(\mathbf{i}) _ kE _ {k}^{mm}(\mathbf{i} _ {mm})+\Sigma _ {k=n _ 1+1}^{n _ 1+n _2}G(\mathbf{i}) _ kE _ {k}^{gen}(\mathbf{i} _ {gen})$
         - $E_{k}^{mm}()$ : the memorization-focused experts which take all memorization features $\mathbf{i}_{mm}$ (item id 등)  by concatenating their embeddings as input
         - $E_{k}^{gen}()$ : the generalization-focused experts which take all generalization features $\mathbf{i}_{gen}$ (item categories 등)  by concatenating their embeddings as input
         - $G()$ : the gating function with $G(\mathbf{i})_k$ being its $k$-th element, and $\Sigma_{k=1}^{n_1+n_2}G(\mathbf{i})_k=1$
