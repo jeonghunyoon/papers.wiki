@@ -1,0 +1,1 @@
+Given a set of users $\mathcal{U}=\{1,2,...,m\}$, a set of items $\mathcal{I}=\{1,2,...,n\}$ and their content information(e.g. item tags, categories).
