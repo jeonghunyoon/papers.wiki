@@ -187,5 +187,67 @@
 - 학습할때는 regularizer를 사용하지만, inference에는 사용하지 않는다. 즉, $s(u, i)=\mathbf{y}_{m}^{T}\mathbf{x}_m$를 사용한다.
 
 # Discussion
-
 - Item의 long tail과 user의 long tail이 존재할 수 있다. 2개를 나눠서 보는 방향은?
+
+# Algorithm
+Input : user set $\mathcal{U}$, item set $\mathcal{I}$, feature vector $\mathbf{u}, \mathbf{i}$ that maps each user and item input to an embedding space, regularizer rate $\gamma$, epoch number $T$
+
+- Initialized model parameters $\Theta$;
+- Construct sets $\Omega_m, \Omega_r$;
+- for $t=1$ to $T$ do
+  - Calculate $\alpha_t$ based on Equation $\alpha_t=1-\left(\frac{t}{\gamma \times T}\right)^2, \quad$ where $\gamma>1$;
+  - Generate a training example $\left(u_m, i_m\right) \in \Omega_m$, and a training example $\left(u_r, i_r\right) \in \Omega_r$;
+  - Decouple the memorization and generalization features for $i_m$ and $i_r$
+  - Calculate item representations $\mathbf{y}_m, \mathbf{y}_r$ with the decoupled features for $i_m$ and $i_r$ based on Equation $\mathbf{y}=\Sigma _ {k=1}^{n _ 1}G(\mathbf{i}) _ kE _ {k}^{mm}(\mathbf{i} _ {mm})+\Sigma _ {k=n _ 1+1}^{n _ 1+n _2}G(\mathbf{i}) _ kE _ {k}^{gen}(\mathbf{i} _ {gen})$; 
+  - Calculate user representations $\mathbf{x}_m, \mathbf{x}_r$ for $u_m$ and $u_r$ based on Equation $\mathbf{x}_m=h_m\left(f\left(\mathbf{u}_m\right)\right), \quad \mathbf{x}_r=h_r\left(f\left(\mathbf{u}_r\right)\right)$;
+  - $s\left(i_m, i_r\right) \leftarrow \alpha_b \mathbf{y}_m^T \mathbf{x}_m+\left(1-\alpha_b\right) \mathbf{y}_r^T \mathbf{x}_r$
+  - $p \leftarrow \text{softmax}\left(s\left(i_m, i_r\right)\right)$
+  - Update the loss function based on Equation $L=-\sum_{u \in \mathcal{U}, i \in \mathcal{I}} \alpha_t \hat{d}\left(u_m, i_m\right) \log p(i|u)+\left(1-\alpha_t\right) \hat{d}\left(u_r, i_r\right) \log p(i|u)$;
+  - Update the model parameters;
+
+# Experiment
+
+## Datasets
+
+- Movielens1M : 상위 20% items → head items로 구분
+- BookCrossing : 상위 0.1% items → head items로 구분
+
+## Baselines
+
+- Two-tower Model
+    - 2019 RecSys, *Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations*
+- Re-balance strategies
+    - ClassBalance
+        - CVPR 2019, *Class-balanced loss based on efective number of samples*
+            - Imbalanced class 각각에 대해 가장 효과적인 샘플 수를 계산하고, loss function 계산시 weight를 조정
+    - LogQ
+        - ICLR 2021, *Long-tail learning via logit adjustment*
+        - Item frequency-related term을 loss function에 적용하여, 학습과정중에 head와 tail item의 weight를 다르게 학습
+- Decoupling
+    - NDP : two-stage training - representation and classification
+    - BBN
+
+## Results
+### MovieLens1M
+| Measure% | Overall |  | Head |  | Tail |  |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+|  | HR@50 | NDCG@50 | HR@50 | NDCG@50 | HR@50 | NDCG@50 |
+| Two-tower | $24.68 \pm 0.16$ | $7.29 \pm 0.06$ | $33.83 \pm 0.39$ | $10.06 \pm 0.14$ | $10.32 \pm 0.50$ | $2.96 \pm 0.14$ |
+| ClassBalance | $20.21 \pm 0.17$ | $5.91 \pm 0.06$ | $30.20 \pm 0.20$ | $8.96 \pm 0.09$ | $5.19 \pm 0.16$ | $1.34 \pm 0.03$ |
+| LogQ | $13.37 \pm 0.23$ | $3.50 \pm 0.07$ | $10.75 \pm 0.38$ | $2.62 \pm 0.09$ | $17.30 \pm 0.15$ | $4.81 \pm 0.05$ |
+| NDP | $14.72 \pm 0.14$ | $4.28 \pm 0.06$ | $14.92 \pm 0.22$ | $4.20 \pm 0.07$ | $14.41 \pm 0.22$ | $4.41 \pm 0.07$ |
+| BBN | $16.18 \pm 0.38$ | $4.84 \pm 0.17$ | $22.55 \pm 0.91$ | $6.89 \pm 0.36$ | $6.19 \pm 0.82$ | $1.61 \pm 0.25$ |
+| CDN | $\mathbf{2 6 . 7 5} \pm \mathbf{0 . 1 2}$ | $\mathbf{7 . 9 3} \pm \mathbf{0 . 0 4}$ | $\mathbf{3 6 . 4 6} \pm \mathbf{0 . 1 4}$ | $\mathbf{1 0 . 9 7} \pm \mathbf{0 . 0 4}$ | $\mathbf{1 1 . 5 1} \pm \mathbf{0 . 1 8}$ | $\mathbf{3 . 1 5} \pm \mathbf{0 . 0 8}$ |
+| Improv% | $8.39 \%$ | $8.78 \%$ | $7.77 \%$ | $9.05 \%$ | $11.53 \%$ | $6.42 \%$ |
+### BookCrossing
+| Measure% | Overall |  | Head |  | Tail |  |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+|  | HR@50 | NDCG@50 | HR@50 | NDCG@50 | HR@50 | NDCG@50 |
+| Two-tower | $2.32 \pm 0.45$ | $0.81 \pm 0.17$ | $19.76 \pm 4.62$ | $7.58 \pm 1.81$ | $0.72 \pm 0.08$ | $0.19 \pm 0.02$ |
+| ClassBalance | $1.47 \pm 0.32$ | $0.47 \pm 0.10$ | $8.94 \pm 2.46$ | $3.36 \pm 0.88$ | $0.79 \pm 0.13$ | $0.21 \pm 0.04$ |
+| LogQ | $1.27 \pm 0.25$ | $0.37 \pm 0.07$ | $5.39 \pm 1.54$ | $1.76 \pm 0.51$ | $0.89 \pm 0.14$ | $0.24 \pm 0.04$ |
+| NDP | $1.58 \pm 0.30$ | $0.42 \pm 0.08$ | $7.24 \pm 1.78$ | $1.94 \pm 0.48$ | $1.06 \pm 0.19$ | $0.43 \pm 0.09$ |
+| BBN | $0.80 \pm 0.20$ | $0.20 \pm 0.05$ | $2.62 \pm 0.96$ | $0.66 \pm 0.26$ | $0.63 \pm 0.14$ | $0.16 \pm 0.04$ |
+| CDN | $\mathbf{2 . 5 2} \pm \mathbf{0 . 3}$ | $\mathbf{0 . 8 2} \pm \mathbf{0 . 1 5}$ | $\mathbf{2 1 . 1 8} \pm \mathbf{4 . 8 2}$ | $\mathbf{7 . 4 2} \pm \mathbf{1 . 8 6}$ | $\mathbf{0 . 8 1} \pm \mathbf{0 . 0 5}$ | $\mathbf{0 . 2 2} \pm \mathbf{0 . 0 1}$ |
+| Improv% | $8.94 \%$ | $1.16 \%$ | $7.21 \%$ | $-2.09 \%$ | $13.31 \%$ | $12.90 \%$ |
+- NDP를 보면, two-stage training은 tail에서의 성능이 가장 좋으나, head에서의 성능이 낮으며, 이것은 forgetting issue가 있음을 보여준다. CDN의 cross decoupling이 forgetting을 완화시켜준다.
